@@ -525,9 +525,11 @@ async function scheduleView() {
       return boxTable(`${d} Division`, ["Home", "Away", "Location"], rows, { split: 2, key: `schedule:${d}` });
     })];
 }
-// One tournament round from the trny newsletter's bracket (rdl._tournament). Quarterfinals:
-// Home is the higher seed ("officially the home team"). Semifinals and Finals: a side not
-// decided yet lists the teams it can still be. Seeds in parentheses.
+// One tournament round from the trny newsletter's bracket (rdl._tournament), with the results
+// from the bracket PDFs in TONs (rdl._tournament_results). Quarterfinals: Home is the higher seed
+// ("officially the home team"), in every round once both sides are known. Semifinals and Finals:
+// a side not decided yet lists the teams it can still be (bracket order then). Seeds in parentheses. A Winner column (with the score as printed) once a match
+// in the round has a result.
 function tournamentView(tour, i) {
   const round = tour.rounds[i];
   const name = (code) => allTeams().find((x) => x.code === code)?.name || code;
@@ -535,16 +537,22 @@ function tournamentView(tour, i) {
   const side = (x) => (x.code ? team(x) : ["Winner of:", ...[...x.from].sort((a, b) => a.seed - b.seed).map((t) => `(${t.seed}) ${name(t.code)}`)].join("\n"));
   let star = false;
   const at = (w) => { star ||= /\*/.test(w || ""); return w ? locationCell(w) : ""; };
+  const matchesOf = (b) => (i === 0 ? b.quarterfinals : i === 1 ? b.semifinals : [b.final]);
+  const won = Object.values(tour.divisions).some((b) => matchesOf(b).some((m) => m.winner));
+  const result = (m) => (m.winner ? `${team(m.winner)}${m.score ? `, ${m.score}` : ""}` : "");
   const tables = divisionsShown(Object.keys(tour.divisions).sort()).map((d) => {
     const b = tour.divisions[d];
-    const rows = i === 0 ? [...b.quarterfinals.map((m) => [team(m.home), team(m.away), at(m.where)]),
-        ...b.byes.map((t) => ["Bye", team(t), ""])]
-      : (i === 1 ? b.semifinals : [b.final]).map((m) => [side(m.sides[0]), side(m.sides[1]), at(m.where)]);
-    return boxTable(`${d} Division`, i === 0 ? ["Home", "Away", "Location"] : ["Team", "Opponent", "Location"], rows,
+    const rows = i === 0 ? [...b.quarterfinals.map((m) => [team(m.home), team(m.away), at(m.where), result(m)]),
+        ...b.byes.map((t) => ["Bye", team(t), "", ""])]
+      : matchesOf(b).map((m) => {
+        const [h, a] = m.sides.every((x) => x.code) ? [...m.sides].sort((x, y) => x.seed - y.seed) : m.sides;
+        return [side(h), side(a), at(m.where), result(m)];
+      });
+    const head = ["Home", "Away", "Location", ...(won ? ["Winner"] : [])];
+    return boxTable(`${d} Division`, head, won ? rows : rows.map((r) => r.slice(0, 3)),
       { split: 2, lines: [0, 1], key: `schedule:${d}` });
   });
-  const notes = [i === 0 && "Home is the higher seed. Seeds are in parentheses.",
-    i > 0 && "Seeds are in parentheses.",
+  const notes = ["Home is the higher seed. Seeds are in parentheses.",
     star && "* A third board may be available; the captains may agree to use it."].filter(Boolean);
   return [el("h2", {}, `Schedule — Tournament ${round.name}${round.date ? ` (${shortDate(round.date)})` : ""} — ${where()}`),
     ...tables, ...notes.map((t) => el("p", { className: "empty" }, t))];
