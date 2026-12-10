@@ -292,6 +292,21 @@ function fillPlayers() {
   render();
 }
 
+// On Stats, End of season (the trny newsletter): under the heading, for the division picked or
+// every one on All, its Regular Season Champions (the bracket's #1 seed) and, once its Final has a
+// result (rdl._tournament_results), its Tournament Champions, stacked. Jerry's wording, 2026-12-10.
+function championLines() {
+  const divs = news?.tournament?.divisions;
+  if (!divs) return [];
+  const name = (code) => allTeams().find((x) => x.code === code)?.name || code;
+  const line = (label, t) => el("p", { className: "champion" }, `${label}: ${t.code} - ${name(t.code)}`);
+  return divisionsShown(Object.keys(divs).sort()).flatMap((d) => {
+    const b = divs[d];
+    const first = [...b.byes, ...b.quarterfinals.flatMap((m) => [m.home, m.away])].find((t) => t.seed === 1);
+    return [first && line(`${d} Division Regular Season Champions`, first),
+      b.final.winner && line(`${d} Division Tournament Champions`, b.final.winner)].filter(Boolean);
+  });
+}
 function renderStandings() {
   if (!news) return;
   const teams = teamsOf();
@@ -326,6 +341,7 @@ function renderStandings() {
     if (!noPlayers) more = [el("h2", {}, `${$("division").value} Division — ${players.length} players`),
       statTable(players, { id: "more", nameHeader: "Player", name: (r) => r.label, addable: true })];
   }
+  view.splice(1, 0, ...championLines());   // under the heading
   // While comparing: the table being picked from stays put, the comparison goes right below it,
   // and the division's long players list is left out. A team or player picked in the dropdowns
   // that's already in the comparison isn't shown twice.

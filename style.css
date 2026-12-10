@@ -125,6 +125,7 @@ button.cmp:hover { color: var(--accent); }
 .s1 { --c: var(--graph-1); } .s2 { --c: var(--graph-2); } .s3 { --c: var(--graph-3); } .s4 { --c: var(--graph-4); }
 .s5 { --c: var(--graph-5); } .s6 { --c: var(--graph-6); } .s7 { --c: var(--graph-7); } .s8 { --c: var(--graph-8); }
 .aka { margin: -4px 0 8px; font-size: 14px; color: var(--muted); }   /* Career: the other names a player was listed under */
+.champion { margin: -4px 0 8px; font-weight: 600; }   /* Stats, End of season: a division's Regular Season and Tournament Champions, under the heading */
 button:disabled { opacity: 0.5; cursor: default; }
 h1 .label { font-size: 13px; font-weight: 700; color: var(--panel); background: var(--accent); border-radius: 4px; padding: 2px 8px; vertical-align: middle; }   /* test site */
 button.help { width: 26px; height: 26px; padding: 0; border-radius: 50%; font-weight: 700; color: var(--muted); margin-left: auto; flex: none; }   /* top right */
