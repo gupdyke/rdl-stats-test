@@ -226,7 +226,7 @@ function fillWeeks() {
   const final = all.find((n) => n.final && /trny/i.test(n.file)) || all.find((n) => n.final);   // one End of season: trny over banq, like graphFiles
   const weeks = all.filter((n) => !n.final || n === final);
   fill($("newsletter"), weeks.map((n) => [n.file,
-    n.final ? "End of season" : n.week != null ? `Week ${n.week}` : n.file]));
+    n.final ? "Regular Season Results" : n.week != null ? `Week ${n.week}` : n.file]));
   const same = weeks.find((n) => n.week != null && n.week === prevWeek);   // keep the week across seasons
   $("newsletter").value = same ? same.file : weeks[weeks.length - 1]?.file || "";
 }
@@ -304,7 +304,7 @@ function championLines() {
     const b = divs[d];
     const first = [...b.byes, ...b.quarterfinals.flatMap((m) => [m.home, m.away])].find((t) => t.seed === 1);
     return [first && line(`${d} Division Regular Season Champions`, first),
-      b.final.winner && line(`${d} Division Tournament Champions`, b.final.winner)].filter(Boolean);
+      (b.final.winner || b.champion) && line(`${d} Division Tournament Champions`, b.final.winner || b.champion)].filter(Boolean);
   });
 }
 function renderStandings() {
